@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Player {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  wins      Int      @default(0)
+  losses    Int      @default(0)
+  createdAt DateTime @default(now())
+  battles   Battle[]
+}
+
+model Battle {
+  id          Int       @id @default(autoincrement())
+  playerId    Int
+  player      Player    @relation(fields: [playerId], references: [id])
+  playerClass String
+  botClass    String
+  result      String?
+  turns       Int       @default(0)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  logs        BattleLog[]
+}
+
+model BattleLog {
+  id       Int     @id @default(autoincrement())
+  battleId Int
+  battle   Battle  @relation(fields: [battleId], references: [id])
+  turn     Int
+  actor    String
+  action   String
+  damage   Int
+  isCrit   Boolean @default(false)
+  playerHp Int
+  botHp    Int
+  playerMp Int
+  botMp    Int
+}
